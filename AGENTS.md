@@ -51,6 +51,7 @@ src/it/inject/                                      Maven Invoker integration te
   src/test/java/de/m3y/maven/inject/it/
     InjectionTest.java                              JUnit 5 assertions verifying injected bytecode
 src/test/java/de/m3y/maven/inject/
+  InjectionTest.java                                JUnit Jupiter unit tests for Injection
   MavenInjectMojoTest.java                          JUnit Jupiter unit tests for MavenInjectMojo
 src/test/resources/MavenInjectMojoTest-pom.xml      Legacy test resource POM
 src/site/                                           Maven site (site.xml, apt/index.apt.vm, apt/usage.apt.vm)
@@ -61,7 +62,7 @@ src/site/                                           Maven site (site.xml, apt/in
 ### How Injection Works
 
 1. `MavenInjectMojo` runs in `LifecyclePhase.PROCESS_CLASSES` with `requiresDependencyResolution = ResolutionScope.COMPILE` and `threadSafe = true`.
-2. Each configured `Injection` has a required non-null `value` and either a single `pointCut`, an array of `pointCuts`, or both.
+2. Each configured `Injection` has a required non-null `value` and either a single `pointCut`, a list of `pointCuts`, or both (combined via `Injection.getAllPointCuts()`).
 3. Pointcuts follow `<fully.qualified.ClassName>.<fieldOrMethodName>` (split on `lastIndexOf('.')`). Inner classes use `$` notation (e.g., `de.m3y.maven.inject.it.ExampleInjection$InnerClass.VERSION`).
 4. `MavenInjectMojo.createClassFileLocator()` builds a `ClassFileLocator.Compound` over `outputDirectory`, `project.getCompileClasspathElements()` (directories and JAR archives), and the platform class loader, paired with ByteBuddy's `TypePool.Default` so target classes are inspected and transformed purely at the bytecode level without being loaded into the Maven JVM.
 5. Pointcuts are validated and grouped by target class name. Each target class is redefined once via `byteBuddy.redefine(typeDescription, classFileLocator)`, all member injections for that class are applied to a single `DynamicType.Builder`, and the modified `.class` file is written once to `outputDirectory` (`${project.build.directory}/classes`):

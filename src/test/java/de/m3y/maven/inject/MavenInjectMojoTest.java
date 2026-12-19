@@ -19,6 +19,8 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -54,7 +56,7 @@ class MavenInjectMojoTest {
         mojo.setInjections(null);
         mojo.execute();
 
-        mojo.setInjections(new Injection[0]);
+        mojo.setInjections(List.of());
         mojo.execute();
     }
 
@@ -62,7 +64,7 @@ class MavenInjectMojoTest {
     void testExecuteNullInjectionEntryThrowsMojoFailureException(@TempDir Path tempDir) {
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{null});
+        mojo.setInjections(Collections.singletonList(null));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("null"));
@@ -75,7 +77,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("Value is null"));
@@ -88,35 +90,35 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("No pointCut or pointCuts configured"));
     }
 
     @Test
-    void testExecuteEmptyPointCutsArrayThrowsMojoFailureException(@TempDir Path tempDir) {
+    void testExecuteEmptyPointCutsListThrowsMojoFailureException(@TempDir Path tempDir) {
         Injection injection = new Injection();
         injection.setValue("1.0.0");
-        injection.setPointCuts(new String[0]);
+        injection.setPointCuts(List.of());
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("No pointCut or pointCuts configured"));
     }
 
     @Test
-    void testExecuteNullPointCutInArrayThrowsMojoFailureException(@TempDir Path tempDir) {
+    void testExecuteNullPointCutInListThrowsMojoFailureException(@TempDir Path tempDir) {
         Injection injection = new Injection();
         injection.setValue("1.0.0");
-        injection.setPointCuts(new String[]{null});
+        injection.setPointCuts(Collections.singletonList(null));
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("must not be null"));
@@ -130,7 +132,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("Can not load com.example.DoesNotExist"));
@@ -147,7 +149,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("Can not find field or method 'doesNotExist'"),
@@ -165,7 +167,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("Found more than one target for method 'overloaded'"),
@@ -183,7 +185,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("incompatible type int"),
@@ -200,7 +202,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("must not declare parameters"),
@@ -219,7 +221,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         MojoFailureException ex = assertThrows(MojoFailureException.class, mojo::execute);
         assertTrue(ex.getMessage().contains("incompatible return type"),
@@ -232,11 +234,11 @@ class MavenInjectMojoTest {
 
         Injection versionInjection = new Injection();
         versionInjection.setValue("2.3.4");
-        versionInjection.setPointCuts(new String[]{
+        versionInjection.setPointCuts(List.of(
                 "com.example.testfixture.SampleTarget.VERSION",
                 "com.example.testfixture.SampleTarget.getVersion",
                 "com.example.testfixture.SampleTarget.getAsCharSequence"
-        });
+        ));
 
         Injection objectInjection = new Injection();
         objectInjection.setValue("obj-value");
@@ -244,7 +246,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{versionInjection, objectInjection});
+        mojo.setInjections(List.of(versionInjection, objectInjection));
         mojo.execute();
 
         try (URLClassLoader verifyLoader = new URLClassLoader(new URL[]{tempDir.toUri().toURL()}, null)) {
@@ -272,7 +274,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{first, second});
+        mojo.setInjections(List.of(first, second));
         mojo.execute();
 
         try (URLClassLoader verifyLoader = new URLClassLoader(new URL[]{tempDir.toUri().toURL()}, null)) {
@@ -305,7 +307,7 @@ class MavenInjectMojoTest {
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setProject(project);
         mojo.setOutputDirectory(customOutputDir.toFile());
-        mojo.setInjections(new Injection[]{versionInjection, methodInjection});
+        mojo.setInjections(List.of(versionInjection, methodInjection));
         mojo.execute();
 
         // Both injections must be present in the single class file written to customOutputDir
@@ -336,7 +338,7 @@ class MavenInjectMojoTest {
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setProject(project);
         mojo.setOutputDirectory(fileNotDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
 
         assertThrows(MojoExecutionException.class, mojo::execute);
     }
@@ -367,7 +369,7 @@ class MavenInjectMojoTest {
 
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());
-        mojo.setInjections(new Injection[]{injection});
+        mojo.setInjections(List.of(injection));
         // Succeeds via ByteBuddy TypePool without loading or initializing the class in the JVM
         mojo.execute();
     }

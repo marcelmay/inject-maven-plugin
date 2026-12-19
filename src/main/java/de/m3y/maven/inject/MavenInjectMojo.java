@@ -51,18 +51,18 @@ public class MavenInjectMojo extends AbstractMojo {
      * Example:
      * <pre>
      * &lt;injection&gt;
-     *   &lt;value>${maven.build.timestamp}&lt;/value&gt;
-     *   &lt;pointCut>de.m3y.maven.inject.it.ExampleInjection.getBuildTimeStamp&lt;/pointCut&gt;
+     *   &lt;value&gt;${maven.build.timestamp}&lt;/value&gt;
+     *   &lt;pointCut&gt;de.m3y.maven.inject.it.ExampleInjection.getBuildTimeStamp&lt;/pointCut&gt;
      *   &lt;pointCuts&gt;
-     *     &lt;pointCut>de.m3y.maven.inject.it.ExampleInjection.getBuildTimeStampAgain&lt;/pointCut&gt;
-     *     &lt;pointCut>de.m3y.maven.inject.it.ExampleInjection.getBuildTimeStampAgainAgain&lt;/pointCut&gt;
+     *     &lt;pointCut&gt;de.m3y.maven.inject.it.ExampleInjection.getBuildTimeStampAgain&lt;/pointCut&gt;
+     *     &lt;pointCut&gt;de.m3y.maven.inject.it.ExampleInjection.getBuildTimeStampAgainAgain&lt;/pointCut&gt;
      *     ...
      *   &lt;/pointCuts&gt;
      * &lt;/injection&gt;
      * </pre>
      */
     @Parameter(required = true)
-    private Injection[] injections;
+    private List<Injection> injections;
 
     /**
      * The current Maven project.
@@ -80,7 +80,7 @@ public class MavenInjectMojo extends AbstractMojo {
     @Parameter(defaultValue = "${project.build.directory}/classes")
     private File outputDirectory;
 
-    void setInjections(Injection[] injections) {
+    void setInjections(List<Injection> injections) {
         this.injections = injections;
     }
 
@@ -94,7 +94,7 @@ public class MavenInjectMojo extends AbstractMojo {
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
-        if (injections == null || injections.length == 0) {
+        if (injections == null || injections.isEmpty()) {
             getLog().warn("No injections configured");
             return;
         }
@@ -123,24 +123,12 @@ public class MavenInjectMojo extends AbstractMojo {
                 throw new MojoFailureException("Value is null for injection " + injection);
             }
 
-            boolean hasPointCut = false;
-
-            // Single injection?
-            if (injection.getPointCut() != null) {
-                hasPointCut = true;
-                addMemberInjection(byClass, injection.getPointCut(), value);
-            }
-
-            // Bulk injections?
-            if (injection.getPointCuts() != null) {
-                for (String pointcut : injection.getPointCuts()) {
-                    hasPointCut = true;
-                    addMemberInjection(byClass, pointcut, value);
-                }
-            }
-
-            if (!hasPointCut) {
+            List<String> pointCuts = injection.getAllPointCuts();
+            if (pointCuts.isEmpty()) {
                 throw new MojoFailureException("No pointCut or pointCuts configured for injection " + injection);
+            }
+            for (String pointcut : pointCuts) {
+                addMemberInjection(byClass, pointcut, value);
             }
         }
         return byClass;
