@@ -50,7 +50,9 @@ src/it/inject/                                      Maven Invoker integration te
     BuildInfo.java                                  Enum singleton target example
   src/test/java/de/m3y/maven/inject/it/
     InjectionTest.java                              JUnit 5 assertions verifying injected bytecode
-src/test/resources/MavenInjectMojoTest-pom.xml      Legacy test resource POM (no src/test/java tests currently)
+src/test/java/de/m3y/maven/inject/
+  MavenInjectMojoTest.java                          JUnit Jupiter unit tests for MavenInjectMojo
+src/test/resources/MavenInjectMojoTest-pom.xml      Legacy test resource POM
 src/site/                                           Maven site (site.xml, apt/index.apt.vm, apt/usage.apt.vm)
 ```
 
@@ -61,15 +63,15 @@ src/site/                                           Maven site (site.xml, apt/in
 1. `MavenInjectMojo` runs in `LifecyclePhase.PROCESS_CLASSES` with `requiresDependencyResolution = ResolutionScope.COMPILE` and `threadSafe = true`.
 2. Each configured `Injection` has a required non-null `value` and either a single `pointCut`, an array of `pointCuts`, or both.
 3. Pointcuts follow `<fully.qualified.ClassName>.<fieldOrMethodName>` (split on `lastIndexOf('.')`). Inner classes use `$` notation (e.g., `de.m3y.maven.inject.it.ExampleInjection$InnerClass.VERSION`).
-4. `MavenInjectMojo.createClassLoader()` builds a `URLClassLoader` over `project.getCompileClasspathElements()` with `ByteBuddy.class.getClassLoader()` as parent.
-5. For each pointcut, `handleInject` loads the target `Class<?>`, creates `new ByteBuddy().redefine(clazz)`, and writes the resulting class file back to `outputDirectory` (`${project.build.directory}/classes`):
-   - **Field match first** (`clazz.getDeclaredField`): sets the field value via `builder.field(named(...)).value(value)`. Logs a warning for non-final, non-static fields because constructor initialization overrides field default values.
-   - **Method match fallback** (`clazz.getDeclaredMethods` filtered by name): requires **exactly one** matching method (overloads or missing methods throw `MojoFailureException`), then intercepts with `FixedValue.value(value)`.
+4. `MavenInjectMojo.createClassFileLocator()` builds a `ClassFileLocator.Compound` over `outputDirectory`, `project.getCompileClasspathElements()` (directories and JAR archives), and the platform class loader, paired with ByteBuddy's `TypePool.Default` so target classes are inspected and transformed purely at the bytecode level without being loaded into the Maven JVM.
+5. Pointcuts are validated and grouped by target class name. Each target class is redefined once via `byteBuddy.redefine(typeDescription, classFileLocator)`, all member injections for that class are applied to a single `DynamicType.Builder`, and the modified `.class` file is written once to `outputDirectory` (`${project.build.directory}/classes`):
+   - **Field match first:** validates that the field type is `java.lang.String`, sets the field value via `builder.field(named(...)).value(value)`, and logs a warning for non-final, non-static fields because constructor initialization overrides field default values.
+   - **Method match fallback:** requires **exactly one** matching declared method with zero parameters and a return type assignable from `java.lang.String` (missing, overloaded, parameterized, or incompatible methods throw `MojoFailureException`), then intercepts with `FixedValue.value(value)`.
 
 ### Important Caveats
 
 - **Java compiler inlining:** `javac` inlines compile-time constants (`static final String`) into referencing expressions and inlines field initializers into constructors. Accessor methods (e.g., on an `enum` singleton like `BuildInfo`) are the preferred, least-surprising injection targets.
-- **Repeated redefinitions of the same class:** Multiple pointcuts can target different members of the same class in one execution. ByteBuddy reads the `.class` bytes via the `ClassLoader` and overwrites the file in `outputDirectory` on each step — verify multi-pointcut behavior on the same class when modifying classloading or ByteBuddy usage.
+- **Batched redefinitions per class:** Multiple pointcuts targeting different members of the same class are applied in a single ByteBuddy redefinition pass (duplicate targets for the same member log a warning and keep the last configured value). Keep `builder.make(typePool)` wired to the project `TypePool` when modifying ByteBuddy usage.
 - **Thread safety:** The Mojo declares `threadSafe = true`; avoid mutable static state.
 - **Javadoc quality:** Parameter Javadoc on `MavenInjectMojo` feeds `maven-plugin-plugin` (`helpmojo` and site goal docs), and the `release` profile runs `maven-javadoc-plugin` (which fails on malformed Javadoc HTML). Keep Javadoc valid and properly escaped.
 
@@ -78,4 +80,5 @@ src/site/                                           Maven site (site.xml, apt/in
 - **Primary test suite is Maven Invoker (`src/it/`):** `maven-invoker-plugin` clones `src/it/*` into `target/it/`, filters `@injectMavenPluginVersion@`, installs the built plugin, and executes Maven in each IT project during `verify`.
 - When an integration test fails, inspect `target/it/inject/build.log`.
 - Add new end-to-end test cases in `src/it/inject/` (or a new directory under `src/it/` with a `pom.xml`) for behavioral changes, and add JUnit Jupiter unit tests under `src/test/java` when testing pure logic or error handling in isolation.
+- Use standard Java camelCase for all method names, including test methods (no underscores).
 - Note that `src/it/inject/pom.xml` pins its own compiler/Surefire/JUnit/buildnumber plugin versions independently of the root `pom.xml`.
