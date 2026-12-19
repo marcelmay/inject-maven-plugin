@@ -1,6 +1,8 @@
 package de.m3y.maven.inject;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Defines the injection by one or more pointcut(s) and value.
@@ -10,10 +12,14 @@ import java.util.Arrays;
 public class Injection {
     private String value;
     private String pointCut;
-    private String[] pointCuts;
+    private List<String> pointCuts;
 
     public String getValue() {
         return value;
+    }
+
+    public void setValue(String value) {
+        this.value = value;
     }
 
     public String getPointCut() {
@@ -24,17 +30,29 @@ public class Injection {
         this.pointCut = pointCut;
     }
 
-
-    public String[] getPointCuts() {
-        return pointCuts;
+    public List<String> getPointCuts() {
+        return pointCuts == null ? null : Collections.unmodifiableList(pointCuts);
     }
 
-    public void setValue(String value) {
-        this.value = value;
+    public void setPointCuts(List<String> pointCuts) {
+        this.pointCuts = pointCuts == null ? null : new ArrayList<>(pointCuts);
     }
 
-    public void setPointCuts(String[] pointCuts) {
-        this.pointCuts = pointCuts;
+    /**
+     * Returns all configured pointcuts in declaration order, combining {@link #getPointCut()} and
+     * {@link #getPointCuts()}.
+     *
+     * @return an unmodifiable list of all configured pointcuts (empty if none are set)
+     */
+    public List<String> getAllPointCuts() {
+        List<String> all = new ArrayList<>();
+        if (pointCut != null) {
+            all.add(pointCut);
+        }
+        if (pointCuts != null) {
+            all.addAll(pointCuts);
+        }
+        return Collections.unmodifiableList(all);
     }
 
     @Override
@@ -42,7 +60,7 @@ public class Injection {
         return "Injection{" +
                 "value='" + value + '\'' +
                 ", pointCut='" + pointCut + '\'' +
-                ", pointCuts=" + Arrays.toString(pointCuts) +
+                ", pointCuts=" + pointCuts +
                 '}';
     }
 }
