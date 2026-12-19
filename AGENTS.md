@@ -13,9 +13,8 @@ Guidance for coding agents working in `inject-maven-plugin`.
 
 - **Maven:** 3.9+ (enforced by `maven-enforcer-plugin`). Prefer the checked-in Maven Wrapper (`./mvnw`, pinned to Maven 3.10.3 in `.mvn/wrapper/maven-wrapper.properties`).
 - **Java:**
-  - `src/main/java` compiles with `<maven.compiler.release>8</maven.compiler.release>` — **strictly use Java 8 language features and standard library APIs** in production code.
-  - `src/test/java` compiles with `<maven.compiler.testRelease>11</maven.compiler.testRelease>` and depends on JUnit Jupiter 6.
-  - CI tests against Zulu JDK **11, 17, 21, and 25** (`.github/workflows/ci.yml`). Run builds with JDK 11+.
+  - Compiles with `<maven.compiler.release>17</maven.compiler.release>` (enforced by `maven-enforcer-plugin`) — **JDK 17+** is the minimum supported version for both production and test code.
+  - CI tests against Zulu JDK **17, 21, and 25** (`.github/workflows/ci.yml`).
   - `maven-compiler-plugin` enables `-Xlint`; avoid introducing compiler warnings.
 
 ## Build & Test Commands
@@ -40,7 +39,7 @@ Do **not** run release, deploy, or `scm-publish` commands (`-Prelease`, `release
 
 ```text
 pom.xml                                             Root plugin POM, profiles (site, release)
-.github/workflows/ci.yml                            GitHub Actions CI (JDK 11/17/21/25)
+.github/workflows/ci.yml                            GitHub Actions CI (JDK 17/21/25)
 src/main/java/de/m3y/maven/inject/
   MavenInjectMojo.java                              `inject` Mojo implementation
   Injection.java                                    Maven configuration POJO (value, pointCut, pointCuts)
