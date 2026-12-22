@@ -16,27 +16,30 @@ public class InjectionTest {
         assertEquals(expectedVersion, ExampleInjection.VERSION);
         assertEquals("To be replaced", ExampleInjection.VERSION2);
         // Methods
-        assertEquals(expectedVersion, new ExampleInjection().getVersionAsString());
+        ExampleInjection exampleInjection = new ExampleInjection();
+        assertEquals(expectedVersion, exampleInjection.getVersionAsString());
         assertEquals(expectedVersion, ExampleInjection.getVersionAsStringStatic());
         // Inner class
         assertEquals(expectedVersion, ExampleInjection.InnerClass.VERSION);
         assertEquals(expectedVersion, new ExampleInjection.InnerClass().getVersionAsString());
         assertEquals(expectedVersion, ExampleInjection.InnerClass.getVersionAsStringStatic());
         // Build time
-        assertEquals("", // Last initialization in constructor wins, which is the original one
-                new ExampleInjection().buildTimeDefault);
+        assertEquals("NOT REPLACED", // Last initialization in constructor wins, which is the original one
+                exampleInjection.buildTimeDefault);
 
         assertEquals("To be replaced", // Last initialization in constructor wins, which is the original one
-                new ExampleInjection().buildTimePublic);
+                exampleInjection.buildTimePublic);
         assertEquals(expectedBuildTime, // Works because declared as final
-                new ExampleInjection().buildTimePublicFinal);
+                exampleInjection.buildTimePublicFinal);
         assertEquals("To be replaced", //  Last initialization in constructor wins, which is the original one
-                new ExampleInjection().getBuildTimePublicFinal());
-        assertEquals(expectedBuildTime, new ExampleInjection().getBuildTime());
+                exampleInjection.getBuildTimePublicFinal());
+        assertEquals(expectedBuildTime, exampleInjection.getBuildTime());
+        assertEquals("NOT REPLACED", exampleInjection.getBuildTimePrivateForTest());
+        assertEquals("NOT REPLACED", exampleInjection.getBUILD_TIMEForTest());
         // Build branch
-        assertEquals(expectedBranch, new ExampleInjection().getScmBranch());
+        assertEquals(expectedBranch, exampleInjection.getScmBranch());
         // SCM Version
-        assertEquals(expectedScmVersion, new ExampleInjection().getScmVersion());
+        assertEquals(expectedScmVersion, exampleInjection.getScmVersion());
 
         assertEquals(expectedVersion, BuildInfo.INSTANCE.getProjectVersion());
     }

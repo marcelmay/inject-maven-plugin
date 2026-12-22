@@ -49,11 +49,10 @@ src/it/inject/                                      Maven Invoker integration te
     ExampleInjection.java                           Fields, constants, methods, and inner class targets
     BuildInfo.java                                  Enum singleton target example
   src/test/java/de/m3y/maven/inject/it/
-    InjectionTest.java                              JUnit 5 assertions verifying injected bytecode
+    InjectionTest.java                              JUnit Jupiter assertions verifying injected bytecode
 src/test/java/de/m3y/maven/inject/
   InjectionTest.java                                JUnit Jupiter unit tests for Injection
   MavenInjectMojoTest.java                          JUnit Jupiter unit tests for MavenInjectMojo
-src/test/resources/MavenInjectMojoTest-pom.xml      Legacy test resource POM
 src/site/                                           Maven site (site.xml, apt/index.apt.vm, apt/usage.apt.vm)
 ```
 

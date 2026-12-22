@@ -6,7 +6,7 @@
 
 Introduction
 
-  The Maven Injection Plugin supports injection Maven properties into compiled classes.
+  The Maven Injection Plugin supports injecting Maven properties into compiled classes.
 
   Typical use case is if you need to programmatically provide project version or SCM version.
 

@@ -20,7 +20,7 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
-            <version>5.10.1</version>
+            <version>6.1.3</version>
         </dependency>
     </dependencies>
 
@@ -28,7 +28,7 @@
         <plugins>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.11.0</version>
+                <version>3.16.0</version>
                 <configuration>
                     <release>17</release>
                 </configuration>
@@ -77,6 +77,8 @@
                                 <pointCut>de.m3y.maven.inject.it.ExampleInjection.buildTimePublic</pointCut>
                                 <pointCut>de.m3y.maven.inject.it.ExampleInjection.buildTimePublicFinal</pointCut>
                                 <pointCut>de.m3y.maven.inject.it.ExampleInjection.getBuildTime</pointCut>
+                                <pointCut>de.m3y.maven.inject.it.ExampleInjection.BUILD_TIME</pointCut>
+                                <pointCut>de.m3y.maven.inject.it.ExampleInjection.buildTimePrivate</pointCut>
                             </pointCuts>
                         </injection>
                         <injection>
@@ -108,7 +110,7 @@
             </plugin>
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.2</version>
+                <version>3.7.0</version>
                 <configuration>
                     <systemPropertyVariables>
                         <expected.version>${project.version}</expected.version>
