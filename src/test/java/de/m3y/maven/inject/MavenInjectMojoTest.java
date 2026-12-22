@@ -61,6 +61,44 @@ class MavenInjectMojoTest {
     }
 
     @Test
+    void testExecuteSkipDoesNotModifyTargetClass(@TempDir Path tempDir) throws Exception {
+        compileSampleClass(tempDir);
+
+        Injection injection = new Injection();
+        injection.setValue("2.3.4");
+        injection.setPointCuts(List.of(
+                "com.example.testfixture.SampleTarget.VERSION",
+                "com.example.testfixture.SampleTarget.getVersion"
+        ));
+
+        MavenInjectMojo mojo = new MavenInjectMojo();
+        mojo.setOutputDirectory(tempDir.toFile());
+        mojo.setInjections(List.of(injection));
+        mojo.setSkip(true);
+        mojo.execute();
+
+        try (URLClassLoader verifyLoader = new URLClassLoader(new URL[]{tempDir.toUri().toURL()}, null)) {
+            Class<?> reloaded = verifyLoader.loadClass("com.example.testfixture.SampleTarget");
+            assertEquals("original", reloaded.getField("VERSION").get(null));
+            Object instance = reloaded.getDeclaredConstructor().newInstance();
+            assertEquals("original", reloaded.getMethod("getVersion").invoke(instance));
+        }
+    }
+
+    @Test
+    void testExecuteSkipBypassesValidation(@TempDir Path tempDir) throws Exception {
+        Injection invalidInjection = new Injection();
+        invalidInjection.setPointCut("com.example.DoesNotExist.getVersion");
+
+        MavenInjectMojo mojo = new MavenInjectMojo();
+        mojo.setOutputDirectory(tempDir.toFile());
+        mojo.setInjections(List.of(invalidInjection));
+        mojo.setSkip(true);
+
+        mojo.execute();
+    }
+
+    @Test
     void testExecuteNullInjectionEntryThrowsMojoFailureException(@TempDir Path tempDir) {
         MavenInjectMojo mojo = new MavenInjectMojo();
         mojo.setOutputDirectory(tempDir.toFile());

@@ -84,4 +84,11 @@ Using the Maven Injection Plugin
 </build>
 ---
 
+Skipping execution
+
+  To skip bytecode injection, configure <<<\<skip\>true\</skip\>>>> in the plugin configuration or pass the property on the command line:
+
+---
+mvn -Dinject.skip=true ...
+---
 

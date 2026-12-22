@@ -80,6 +80,14 @@ public class MavenInjectMojo extends AbstractMojo {
     @Parameter(defaultValue = "${project.build.directory}/classes")
     private File outputDirectory;
 
+    /**
+     * Skip execution of the inject goal.
+     *
+     * @since 1.11
+     */
+    @Parameter(property = "inject.skip", defaultValue = "false")
+    private boolean skip;
+
     void setInjections(List<Injection> injections) {
         this.injections = injections;
     }
@@ -92,8 +100,16 @@ public class MavenInjectMojo extends AbstractMojo {
         this.outputDirectory = outputDirectory;
     }
 
+    void setSkip(boolean skip) {
+        this.skip = skip;
+    }
+
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
+        if (skip) {
+            getLog().info("Skipping injection");
+            return;
+        }
         if (injections == null || injections.isEmpty()) {
             getLog().warn("No injections configured");
             return;
